@@ -1,0 +1,154 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  html.light {
+    color-scheme: light;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #f8fafc;
+    background-color: #0b1120;
+    overflow-x: hidden;
+  }
+
+  html.light body {
+    color: #0f172a;
+    background-color: #f8fafc;
+  }
+}
+
+/* Continuous Marquee Animation for Internship Notice Strip */
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: inline-block;
+  white-space: nowrap;
+  animation: marquee 24s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Protect the Official Corporate Footer dark palette in all modes */
+.app-footer {
+  background-color: #171b21;
+  color: #cbd5e1;
+}
+
+/* Bulletproof Print Styles for flawless ATS Resume PDF Export without blank pages */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm 10mm;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    height: auto !important;
+    min-height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide app header, footer, background elements, controls and alerts during print */
+  .no-print,
+  .app-header,
+  .app-footer,
+  header,
+  footer,
+  nav,
+  .modal-controls,
+  #jigsy-isolated-print-frame {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* Flatten modal wrapper so it doesn't clip or darken the printed page */
+  .fixed.inset-0 {
+    position: static !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    display: block !important;
+    visibility: visible !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .modal-surface,
+  .modal-card {
+    position: static !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Only show the active resume print target with zero border/shadow */
+  .resume-print-target {
+    display: block !important;
+    visibility: visible !important;
+    position: static !important;
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    page-break-inside: avoid;
+    transform: none !important;
+  }
+
+  /* Ensure zoom transform in preview does not shrink print output */
+  .print-preview-scale-wrapper {
+    transform: none !important;
+    max-width: 100% !important;
+    padding-bottom: 0 !important;
+  }
+
+  .print-body-scroll {
+    overflow: visible !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  .resume-print-target,
+  .resume-print-target * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

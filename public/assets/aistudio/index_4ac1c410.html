@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jigs Portfolio Builder</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="container" id="home">
+            <div class="logo"><a href="#about">Jigs</a></div>
+            <nav>
+                <ul>
+                    <li><a href="#features">Features</a></li>
+                    {%if user_subscription!='elite'%}
+					<li><a href="#pricing">Pricing</a></li>
+					{% endif %}
+                    <li><a href="#contact">Contact</a></li>
+                    {% if username %}
+                    <li class="nav-item user-greeting">Welcome, {{ username | capitalize }}!</li>
+					{% if user_subscription=='basic' or user_subscription=='prime' or user_subscription=='elite' %}
+                    <li class="nav-item"><a href="{{ url_for('onboarding') }}" class="nav-link">Build My Portfolio</a></li>
+					{% endif %}
+                    {% if user_subscription=='premium' or user_subscription=='elite'  %}
+					<li class="nav-item"><a href="{{ url_for('portfolio_revisions') }}" class="nav-link">Revisions</a></li>
+					{% endif %}
+                    {% if is_admin %} {# NEW: Conditional Admin Panel Link #}
+                    <li class="nav-item"><a href="{{ url_for('admin_dashboard') }}" class="nav-link admin-link"><i class="fas fa-user-cog"></i> Admin Panel</a></li>
+                    {% endif %}
+                    <li class="nav-item"><a href="{{ url_for('logout') }}" class="nav-link">Logout</a></li>
+                    {% else %}
+                    <li class="nav-item"><a href="{{ url_for('login') }}" class="nav-link">Login</a></li>
+                    <li class="nav-item"><a href="{{ url_for('register') }}" class="nav-link register-btn">Register</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </header>
+    
+    <main>
+	
+		<section id="hero" class="hero-section">
+            <div class="container">
+				{% if username %}				
+                <h1>Showcase Your Professional Portfolio with Jigs</h1>
+				{% else %}
+                <h1>Build Your Professional Portfolio with Jigs</h1>
+				{% endif%}
+                <p>Create stunning, personalized portfolios that get you noticed. Easy to use, feature-rich, and tailored for success.</p>
+                {% if username %}
+                    {% if portfolio_data %}
+						{% if user_subscription=='basic' or user_subscription=='premium' or user_subscription=='elite' %}
+                        <a href="{{ url_for('user_portfolio', username_slug=user_portfolio_slug) }}" class="button primary-button">View My Portfolio</a> 
+                        <a href="{{ url_for('onboarding') }}" class="button secondary-button">Edit My Portfolio</a>
+						{% endif %}
+                        {% if user_subscription=='premium' or user_subscription=='elite' %}
+                        <a href="{{ url_for('download_portfolio_pdf', username_slug=user_portfolio_slug, format='pdf') }}" class="button premium-button">Download PDF</a>
+						{% endif %}
+						{% if user_subscription=='free'%}
+						<a href="{{ url_for('subscribe_basic') }}" class="button primary-button">Get Started - It's only ₹21!</a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{{ url_for('onboarding') }}" class="button primary-button">Start Building Your Portfolio!</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('register') }}" class="button primary-button">Start Building Your Portfolio - It's only ₹21!</a>
+                    <a href="{{ url_for('login') }}" class="button secondary-button">Login</a>
+                {% endif %}
+            </div>
+        </section>
+		
+		{% if username and portfolio_data %}
+        <section id="my-portfolio-preview" class="section user-dashboard">
+            <div class="container">
+                <h2>Your Portfolio Snapshot</h2>
+                <div class="portfolio-summary">
+                    <div class="summary-item">
+                        <h3>{{ portfolio_data.get('personal', {}).get('name', 'Your Name') }}</h3>
+						<h4>({{ user_subscription|capitalize }} User)</h4>
+                        <p>{{ portfolio_data.get('personal', {}).get('headline', 'Your Professional Headline') }}</p>
+                    </div>
+                    {% if portfolio_data.get('about_me') %}
+                    <div class="summary-item">
+                        <!--<h3>About Me</h3>-->
+                        <p><b>About : {{ portfolio_data.get('about_me', '') | truncate(150) }}</p>
+                    </div>
+                    {% endif %}
+                    <!--{% if portfolio_data.get('projects') %}
+                    <div class="summary-item">
+                        <h3>Projects ({{ portfolio_data.get('projects') | length }})</h3>
+                        <ul>
+                            {% for project in portfolio_data.get('projects', [])[:2] %} {# Show top 2 projects #}
+                            <li><strong>{{ project.get('title') }}</strong>: {{ project.get('description') | truncate(100) }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}-->
+                </div>
+				{% if user_subscription == 'free' %}
+				<p>Once You build your portfolio by upgrading your account you can access your personalized url by clicking on your username below</p>
+				<p>Visit your full portfolio after building url: <a href="#">{{ user_portfolio_slug }}</a></p>
+				{% else %}
+                <p>Visit your full portfolio: <a href="{{ url_for('user_portfolio', username_slug=user_portfolio_slug) }}">{{ user_portfolio_slug }}</a></p>
+				{% endif %}
+				{% if user_subscription=='basic' or user_subscription=='premium' or user_subscription=='elite' %}
+                <a href="{{ url_for('onboarding') }}" class="button primary-button">Edit My Portfolio</a>
+				{% endif %}
+				
+            </div>
+        </section>
+        {% endif %}
+		
+		
+
+        <section id="features" class="section">
+            <div class="container">
+                <h2 class="NavPad" >Key Features</h2>
+                <div class="features-grid">
+                    <div class="feature-item">
+                        <h3>Personalized Portfolios</h3>
+                        <p>Customize every aspect of your portfolio to match your brand and style.</p>
+                    </div>
+					<div class="feature-item">
+                        <h3>Unique Portfolio URL</h3>
+                        <p>Share your work with a clean, custom URL like jigs.com/portfolio/your-name.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h3>Easy Drag-and-Drop Editor</h3>
+                        <p>No coding required! Build your portfolio with our user-friendly interface.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h3>Revision History</h3>
+                        <p>Keep track of your changes and revert to previous versions at any time (Premium).</p>
+                    </div>
+                    <div class="feature-item">
+                        <h3>PDF Export</h3>
+                        <p>Generate a professional PDF version of your portfolio for offline sharing (Premium).</p>
+                    </div>
+                    <div class="feature-item">
+                        <h3>Intelligent AI Assistants</h3>
+                        <p>Get personalized advice and answers based on your portfolio data with Jigs Chatbot/Voice Assistants(Elite).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="user-feedback-display" class="section feedback-section">
+            <div class="container">
+                <h2>What Our Users Say</h2>
+                <div class="feedback-carousel">
+                    <div class="no-feedback-message">Loading feedback...</div>
+                </div>
+                <div class="carousel-nav">
+                    <button class="prev-btn">&lsaquo;</button>
+                    <button class="next-btn">&rsaquo;</button>
+                </div>
+            </div>
+        </section>
+
+        
+		
+		{% if user_subscription!='elite'%}
+        <section id="pricing" class="section">
+            <div class="container">
+                <h2 class="NavPad">Our Flexible Pricing</h2>
+                <p class="section-description">Choose the plan that best fits your needs. Start with our basic plan or unlock all features with elite.</p>
+                <div class="pricing-cards">
+					
+					<div class="pricing-card">
+                        <h3>Free User</h3>
+                        <p class="price">₹0<span>/year</span></p>
+                        <ul>
+                            <li><i class="fas fa-check-circle"></i> Access to Index Page</li>
+                            <li><i class="fas fa-times-circle"></i> No Portfolio Building</li>
+                            <li><i class="fas fa-times-circle"></i> No Personalized URL</li>
+                            <li><i class="fas fa-times-circle"></i> No PDF Export</li>
+                            <li><i class="fas fa-times-circle"></i> No Revision History</li>
+                            <li><i class="fas fa-times-circle"></i> No Public View</li>
+                            <li><i class="fas fa-times-circle"></i> No Jigs Chatbot/Voice</li>
+                        </ul>
+						{% if username %}
+                            <a href="{{ url_for('subscribe_basic') }}" class="button primary-button">Get Basic</a>
+                        {% else %}
+                            <a href="{{ url_for('register') }}" class="button primary-button">Register & Choose Basic</a>
+                        {% endif %}
+                    </div>
+                    <div class="pricing-card">
+                        <h3>Basic Plan</h3>
+                        <p class="price"><span>₹{{plan_detail.basic.amount|int}}</span>/{{plan_detail.basic.display_duration}}</p>
+                        <ul>
+                            <li><i class="fas fa-check-circle"></i> Portfolio Builder</li>
+                            <li><i class="fas fa-check-circle"></i> Personalized URL</li>
+                            <li><i class="fas fa-check-circle"></i> Standard Templates</li>
+                            <li><i class="fas fa-check-circle"></i> With Watermark</li>
+							<li><i class="fas fa-check-circle"></i> Limited Support</li>
+                            <li><i class="fas fa-times-circle"></i> No Jigs Chatbot/Voice</li>
+                            <li><i class="fas fa-times-circle"></i> No PDF Export</li>
+                            <li><i class="fas fa-times-circle"></i> No Revision History</li>
+                        </ul>
+                        {% if username %}
+                            <a href="{{ url_for('subscribe_basic') }}" class="button primary-button">Choose Basic</a>
+                        {% else %}
+                            <a href="{{ url_for('register') }}" class="button primary-button">Register & Choose Basic</a>
+                        {% endif %}
+                    </div>
+								
+					
+                    <div class="pricing-card premium">
+                        <h3>Premium Plan</h3>
+                        <p class="price"><span>₹{{plan_detail.premium.amount|int}}</span>/{{plan_detail.premium.display_duration}}</p>
+                        <ul>
+                            <li><i class="fas fa-check-circle"></i> All Basic Features</li>
+                            <li><i class="fas fa-check-circle"></i> PDF Export (Downloadable Resume)</li>
+                            <li><i class="fas fa-check-circle"></i> Revision History (Last 2)</li>
+                            <li><i class="fas fa-check-circle"></i> No Watermark</li>
+                            <li><i class="fas fa-check-circle"></i> Premium Support</li>
+                            <li><i class="fas fa-check-circle"></i> General Jigs Chatbot/Voice</li>
+                        </ul>
+                        {% if username %}
+                            <a href="{{ url_for('subscribe_premium') }}" class="button primary-button">Go Premium</a>
+                        {% else %}
+                            <a href="{{ url_for('register') }}" class="button primary-button">Register & Go Premium</a>
+                        {% endif %}
+                    </div>
+					
+					<div class="pricing-card elite">
+                        <h3>Elite Plan</h3>
+                        <p class="price"><span>₹{{plan_detail.premium.amount|int}}</span>/{{plan_detail.elite.display_duration}}</p>
+                        <ul>
+                            <li><i class="fas fa-check-circle"></i> All Premium Features</li>
+                            <li><i class="fas fa-check-circle"></i> Access to Employer for Resume Download</li>
+                            <li><i class="fas fa-check-circle"></i> Portfolio with Photo Attached</li>
+                            <li><i class="fas fa-check-circle"></i> Advanced Jigs Chatbot/Voice</li>
+                            <li><i class="fas fa-check-circle"></i> Revision History (Last 5)</li>
+                        </ul>
+                        {% if username %}
+                            <a href="{{ url_for('subscribe_elite') }}" class="button primary-button">Become Elite</a>
+						{% elif user_subscription == 'premium' or user_subscription=='elite'%}
+							<a href="{{ url_for('subscribe_elite') }}" class="button primary-button">Upgrade to Elite</a>
+                        {% else %}
+                            <a href="{{ url_for('register') }}" class="button primary-button">Register & Become Elite</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </section>
+		{% endif %}
+
+
+		<section id="submit-feedback" class="section submit-feedback-section">
+            <div class="container">
+                <h2>Share Your Experience!</h2>
+                <p>Help us improve by leaving your feedback and rating Jigs Portfolio Builder.</p>
+                <form id="feedbackForm" class="feedback-form">
+                    <div class="form-group">
+                        <label for="feedbackRating">Your Rating:</label>
+                        <div class="star-rating" id="feedbackRating">
+                            <span class="star-input" data-value="5">★</span>
+                            <span class="star-input" data-value="4">★</span>
+                            <span class="star-input" data-value="3">★</span>
+                            <span class="star-input" data-value="2">★</span>
+                            <span class="star-input" data-value="1">★</span>
+                        </div>
+                        <input type="hidden" name="rating" id="selectedRating" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="feedbackText">Your Feedback:</label>
+                        <textarea id="feedbackText" name="feedback_text" rows="5" placeholder="Tell us what you think..." required></textarea>
+                    </div>
+                    <button type="submit" id="submitFeedbackBtn">Submit Feedback</button>
+                    <div id="feedbackMessage" class="message hidden"></div>
+                </form>
+            </div>
+        </section>
+		
+		
+		<section id="about" class="section">
+            <div class="container">
+                <h2 class="NavPad">About Jigs</h2>
+                <p>Jigs is designed to empower individuals to showcase their skills, experience, and projects in a professional and impactful way. We believe everyone deserves a personalized online presence that truly reflects their unique capabilities.</p><br>
+                <p>Our platform offers intuitive tools for building, managing, and sharing your portfolio. <ul> <li>With Jigs, you're not just creating a resume;</li> <li>you're building a dynamic online identity that grows with your career.</li></ul></p>
+            </div>
+        </section>
+
+        <section id="contact" class="section contact-section">
+            <div class="container">
+                <h2 class="NavPad">Contact Us</h2>
+                <p>Have questions? <a href="mailto:jigyasu.vatsa@gmail.com">Mail us</a> or Reach out to us!</p>
+                <form id="contact-form" action="/contact" method="POST">
+                    <div class="form-group">
+                        <label for="name">Name:</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email:</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Message:</label>
+                        <textarea id="message" name="message" rows="5" required></textarea>
+                    </div>
+                    <button type="submit">Send Message</button>
+                </form>
+                <div id="contact-message" class="hidden message"></div>
+				<p>Mail us on <a href="mailto:jigyasu.vatsa@gmail.com" > jigyasu.vatsa@gmail.com </a> </p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Jigs Portfolio Builder. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div id="voice-assistant-container" class="hidden">
+        <div id="voice-output"></div>
+        <button id="start-voice">Click to talk with Jigs....</button>
+    </div>
+
+    <div id="chatbot-container" class="hidden">
+        <div id="chat-log">
+            <div class="chatbot-message">Hello! I am Jigs, your personal portfolio assistant. How can I help you today?</div>
+        </div>
+        <div id="chat-input-area">
+            <input type="text" id="chat-input" placeholder="Type to chat with Jigs....">
+            <button id="send-chat">Send</button>
+        </div>
+    </div>
+
+    <div class="fixed-ui-buttons">
+        <button id="toggle-voice"><img src="{{ url_for('static', filename='images/JigsVoiceAssistantLogo.png') }}" alt="Voice" width="150" height="180">
+		<div style="position:absolute;left:12%; top:97px; color:white;">Jigs Assistant</div></button>
+        <button id="toggle-chat"><img src="{{ url_for('static', filename='images/JigsChatBotLogo.png') }}" alt="Chat" width="150" height="180">
+		<div style="position:absolute;left:15%; bottom:16px; color:white;">Jigs Chat Bot</div></button>
+    </div>
+
+    <button onclick="topFunction()" id="scrollToTopBtn" title="Go to top"><img src="{{ url_for('static', filename='images/top_move_up.jpg') }}" alt="Move Up" width="25" height="40"></button>
+
+    <script src="{{ url_for('static', filename='js/user_feedback.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

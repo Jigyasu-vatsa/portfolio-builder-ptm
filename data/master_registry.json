@@ -1,0 +1,76 @@
+{
+  "users": [
+    {
+      "id": "usr-student-01",
+      "username": "student_developer",
+      "email": "student@example.edu",
+      "tier": "premium",
+      "createdAt": "2025-01-15T10:00:00.000Z",
+      "editsUsed": 0,
+      "isInitialSaveDone": false,
+      "customSlug": "student-dev",
+      "profilePhotoUrl": "",
+      "activeUntil": "2026-12-07T04:09:21.705Z"
+    },
+    {
+      "id": "usr-jigyasu-founder",
+      "username": "jigyasu_vatsa",
+      "email": "jigsy25@gmail.com",
+      "tier": "diamond",
+      "createdAt": "2024-01-01T08:00:00.000Z",
+      "editsUsed": 12,
+      "isInitialSaveDone": true,
+      "customSlug": "jigyasu-vatsa",
+      "profilePhotoUrl": "/assets/aistudio/image_bf221e9d.png"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "TXN-NPCI-1794024561705-NBEY",
+      "userId": "usr-student-01",
+      "username": "student_developer",
+      "tier": "premium",
+      "amountInr": 25,
+      "marketPriceInr": 99,
+      "utrOrRefNumber": "431029481923",
+      "status": "verified",
+      "paymentMethod": "UPI",
+      "createdAt": "2026-11-07T04:09:21.705Z",
+      "verifiedAt": "2026-11-07T04:09:21.705Z",
+      "adminNotes": "Verified via NPCI UPI Gateway Simulation for Order ORD-JIGSY-1794024515834-4196. Validity: 30 days."
+    },
+    {
+      "id": "TXN-1793927048066-Q1LY",
+      "userId": "usr-student-01",
+      "username": "student_developer",
+      "tier": "diamond",
+      "amountInr": 100,
+      "marketPriceInr": 399,
+      "utrOrRefNumber": "UTR719828326850",
+      "status": "verified",
+      "paymentMethod": "UPI",
+      "createdAt": "2026-11-06T01:04:08.066Z",
+      "verifiedAt": "2026-11-06T01:04:08.066Z",
+      "adminNotes": "Automated Merchant Cross-Check & Verification Active"
+    },
+    {
+      "id": "TXN-INIT-001",
+      "userId": "usr-jigyasu-founder",
+      "username": "jigyasu_vatsa",
+      "tier": "diamond",
+      "amountInr": 100,
+      "marketPriceInr": 399,
+      "utrOrRefNumber": "UPI_REF_9431400022_ADMIN",
+      "status": "verified",
+      "paymentMethod": "UPI",
+      "createdAt": "2024-01-01T08:00:00.000Z",
+      "verifiedAt": "2024-01-01T08:05:00.000Z",
+      "adminNotes": "Founder VIP Lifetime Verified"
+    }
+  ],
+  "portfolios": {},
+  "reservedSlugs": {
+    "student-dev": "usr-student-01",
+    "jigyasu-vatsa": "usr-jigyasu-founder"
+  }
+}
